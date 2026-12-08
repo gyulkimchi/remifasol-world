@@ -12,6 +12,10 @@
 - 📜 프로그램(스마트 컨트랙트): [`FzMrbTpmPPTrAEGf7cmuvRPDnxwxLg9xXtCpVGA8nEut`](https://explorer.solana.com/address/FzMrbTpmPPTrAEGf7cmuvRPDnxwxLg9xXtCpVGA8nEut?cluster=devnet) (devnet)
 - 💵 테스트 USDC 민트: [`BtBgUZJ4pPYzj2kxzNkbDXRJpgXoNJaQSZSS2UeHsPTt`](https://explorer.solana.com/address/BtBgUZJ4pPYzj2kxzNkbDXRJpgXoNJaQSZSS2UeHsPTt?cluster=devnet) (6 decimals)
 
+> **직접 결제까지 해 보고 싶으신가요?**
+> 예약 결제에는 devnet SOL(수수료) 외에 이 프로젝트의 **테스트 USDC**가 필요합니다. Phantom 지갑 주소를 **defgclef@gmail.com** 으로 보내 주시면 테스트 USDC를 보내 드립니다.
+> 예약 → 출석 → 완료 → 정산 → 영수증 NFT까지의 전체 흐름은 제출한 데모 영상에서도 볼 수 있습니다.
+
 ---
 
 ## 무엇이 온체인에서 동작하나요? (What runs on-chain)
@@ -113,7 +117,7 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-Phantom을 **Devnet**으로 바꾸고 "지갑 연결"을 누르세요. 테스트 USDC가 필요하면 운영자에게 요청하세요.
+Phantom을 **Devnet**으로 바꾸고 "지갑 연결"을 누르세요. 테스트 USDC가 필요하면 지갑 주소를 defgclef@gmail.com 으로 보내 주세요.
 
 ## 알려진 한계와 다음 계획 (Known limitations & roadmap)
 
