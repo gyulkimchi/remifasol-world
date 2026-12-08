@@ -33,8 +33,15 @@ const DEFAULT_AVAIL = { days: [1, 2, 3, 4, 5, 6], hours: [10, 11, 12, 13, 14, 15
 export function availOf(t) { return t?.avail || DEMO_AVAIL[t?.id] || DEFAULT_AVAIL }
 
 // 어떤 순간(Date)이 그 나라에서 몇 요일 몇 시인지
+// 시간대별 변환기는 한 번만 만들어서 다시 써요 (매번 새로 만들면 AI에게 보낼 빈 시간 목록을 만드는 데 몇 초가 걸려요)
+const FORMATTERS = new Map()
+function formatterOf(tz) {
+  let f = FORMATTERS.get(tz)
+  if (!f) { f = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric', hourCycle: 'h23', minute: 'numeric' }); FORMATTERS.set(tz, f) }
+  return f
+}
 function localParts(date, tz) {
-  const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric', hourCycle: 'h23', minute: 'numeric' }).formatToParts(date)
+  const p = formatterOf(tz).formatToParts(date)
   const get = (k) => p.find((x) => x.type === k)?.value
   return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), hour: Number(get('hour')), minute: Number(get('minute')) }
 }

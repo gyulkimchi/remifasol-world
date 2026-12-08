@@ -503,19 +503,125 @@ export default function AgentTab({ role, autoAsk, onAutoAsked, onAsk, onOpenTeac
   const endRef = useRef(null)
 
   const showEx = !msgs.some((m) => m.from === 'me')
-  const toEnd = (smooth = true) => requestAnimationFrame(() => endRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'end' }))
+  // 휴대폰에서 키보드가 열려 있으면 대화창(.ai-tab)이 화면에 붙어서 그 안에서 스크롤돼요
+  const tabRef = useRef(null)
+  const scrollRef = useRef(null)
+  const kbLayer = () => (document.documentElement.classList.contains('ai-kb') ? scrollRef.current : null)
+  const toEnd = (smooth = true) => requestAnimationFrame(() => {
+    const layer = kbLayer()
+    if (layer) layer.scrollTo({ top: layer.scrollHeight, behavior: smooth ? 'smooth' : 'auto' })
+    else endRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'end' })
+  })
   useEffect(() => { msgs.forEach((m) => { if (!m.at) m.at = Date.now() }); if (keyRef.current === chatKey) saveJSON(chatKey, msgs.slice(-40)) }, [msgs])
   const msgsRef = useRef(null)
   useEffect(() => {
     // AI 답이 길면 답의 시작 부분이 보이게, 아니면 맨 아래로
     const items = msgsRef.current?.querySelectorAll(':scope > .ai-msg')
     const last = items?.[items.length - 1]
-    if (last && last.classList.contains('ai') && (!thinking || msgs.some((m) => m.live))) requestAnimationFrame(() => last.scrollIntoView({ behavior: msgs.some((m) => m.live) ? 'auto' : 'smooth', block: 'start' }))
+    const live = msgs.some((m) => m.live)
+    if (last && last.classList.contains('ai') && (!thinking || live)) requestAnimationFrame(() => {
+      const layer = kbLayer()
+      if (layer) layer.scrollTo({ top: layer.scrollTop + last.getBoundingClientRect().top - layer.getBoundingClientRect().top - 8, behavior: live ? 'auto' : 'smooth' })
+      else last.scrollIntoView({ behavior: live ? 'auto' : 'smooth', block: 'start' })
+    })
     else toEnd()
     // 대화가 짧아지면(새 대화) 버튼도 다시 계산
     setTimeout(() => setFar(document.documentElement.scrollHeight - window.scrollY - window.innerHeight > 500), 700)
   }, [msgs, thinking])
   useEffect(() => { toEnd(false) }, [])
+
+  // 휴대폰 키보드: 입력칸은 키보드 바로 위에 붙고, 아래 탭바는 키보드 뒤에 그대로 있어요.
+  // 입력칸을 누르는 순간 대화창을 '키보드가 올라온 뒤의 크기'로 미리 맞춰 둬요.
+  // (나중에 맞추면 아이폰이 화면을 통째로 밀어 올려서 화면이 한 번 덜컹거려요)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv || !window.matchMedia?.('(hover: none) and (pointer: coarse)').matches) return
+    const root = document.documentElement
+    const KEY = 'rw:kb-height'
+    let raf = 0, on = false, openedAt = 0, timers = []
+    // 지난번 키보드가 열렸을 때 보이던 화면 높이 (처음이면 화면의 절반으로 어림해요)
+    const guess = () => {
+      const saved = loadJSON(KEY, null)
+      const ok = saved && saved.w === window.innerWidth && saved.h > 150 && saved.h < window.innerHeight - 120
+      return ok ? saved.h : Math.round(window.innerHeight * 0.5)
+    }
+    const setVars = () => {
+      const kbOpen = window.innerHeight - vv.height > 120
+      let h
+      if (kbOpen) {
+        h = vv.height
+        const saved = loadJSON(KEY, null)
+        if (!saved || saved.w !== window.innerWidth || Math.abs(saved.h - h) > 2) saveJSON(KEY, { w: window.innerWidth, h: Math.round(h) })
+      } else if (Date.now() - openedAt < 900) h = guess() // 키보드가 올라오는 중
+      else h = vv.height - (document.querySelector('.tabbar')?.offsetHeight || 0) // 키보드 없이 입력하는 경우: 탭바 위에
+      root.style.setProperty('--vvt', vv.offsetTop + 'px')
+      root.style.setProperty('--vvh', h + 'px')
+    }
+    const sync = () => {
+      raf = 0
+      const layer = scrollRef.current
+      const typing = !!document.activeElement?.closest?.('.ai-input')
+      if (typing && !on) {
+        const gap = Math.max(0, root.scrollHeight - window.scrollY - window.innerHeight)
+        const hdr = document.querySelector('.phone > .top')
+        root.style.setProperty('--hdr', (hdr?.offsetHeight || 0) + 'px')
+        openedAt = Date.now()
+        setVars()
+        root.classList.add('ai-kb')
+        on = true
+        // 보고 있던 자리를 그대로 (맨 아래를 보고 있었으면 맨 아래)
+        if (layer) layer.scrollTop = gap < 260 ? layer.scrollHeight : Math.max(0, layer.scrollHeight - layer.clientHeight - gap)
+        timers.forEach(clearTimeout)
+        timers = [120, 350, 600, 950].map((ms) => setTimeout(later, ms))
+        return
+      }
+      if (!typing && on) {
+        const gap = layer ? layer.scrollHeight - layer.scrollTop - layer.clientHeight : 0
+        root.classList.remove('ai-kb')
+        on = false
+        timers.forEach(clearTimeout); timers = []
+        window.scrollTo(0, Math.max(0, root.scrollHeight - window.innerHeight - gap))
+        return
+      }
+      if (!on) return
+      // 키보드 높이가 바뀌어도, 맨 아래를 보고 있었으면 계속 맨 아래가 보이게
+      const atEnd = layer ? layer.scrollHeight - layer.scrollTop - layer.clientHeight < 40 : false
+      setVars()
+      if (layer && atEnd) layer.scrollTop = layer.scrollHeight
+    }
+    const later = () => { if (!raf) raf = requestAnimationFrame(sync) }
+    // 입력칸에 커서가 들어오면 기다리지 않고 바로 맞춰요
+    const focusNow = () => { if (raf) { cancelAnimationFrame(raf); raf = 0 } sync() }
+    // 키보드가 열려 있을 때 화면 전체가 손가락을 따라 밀리지 않게 (대화 목록만 스크롤)
+    const tabEl = tabRef.current
+    const noPan = (e) => {
+      if (!on) return
+      const sc = scrollRef.current
+      if (!sc || !sc.contains(e.target) || sc.scrollHeight <= sc.clientHeight + 1) e.preventDefault()
+    }
+    vv.addEventListener('resize', later); vv.addEventListener('scroll', later)
+    document.addEventListener('focusin', focusNow); document.addEventListener('focusout', later)
+    tabEl?.addEventListener('touchmove', noPan, { passive: false })
+    later()
+    return () => {
+      cancelAnimationFrame(raf); timers.forEach(clearTimeout)
+      vv.removeEventListener('resize', later); vv.removeEventListener('scroll', later)
+      document.removeEventListener('focusin', focusNow); document.removeEventListener('focusout', later)
+      tabEl?.removeEventListener('touchmove', noPan)
+      root.classList.remove('ai-kb')
+    }
+  }, [])
+  // 키보드가 열려 있을 때 대화 부분을 톡 누르면 키보드가 내려가요 (버튼을 누르면 그 기능을 한 뒤 내려가요)
+  const tapRef = useRef(null)
+  function kbTouchStart(e) { const t = e.touches[0]; tapRef.current = t ? { x: t.clientX, y: t.clientY } : null }
+  function kbTouchEnd(e) {
+    const s = tapRef.current; tapRef.current = null
+    if (!s || !kbLayer() || e.target.closest?.('.ai-dock')) return
+    const t = e.changedTouches[0]
+    if (!t || Math.abs(t.clientX - s.x) > 8 || Math.abs(t.clientY - s.y) > 8) return
+    if (e.target.closest?.('button, a, input, select, textarea, label')) setTimeout(() => document.activeElement?.blur?.(), 0)
+    else document.activeElement?.blur?.()
+  }
   useEffect(() => { saveJSON(RULES_KEY, rules) }, [rules])
 
   // 다른 화면의 AI 버튼에서 넘어온 질문은 바로 보내요
@@ -531,8 +637,12 @@ export default function AgentTab({ role, autoAsk, onAutoAsked, onAsk, onOpenTeac
     const said = (q ?? text).trim()
     if (!said || thinking) return
     setText('')
+    // 휴대폰에서는 보내는 순간 키보드를 내려요 (ChatGPT처럼). 컴퓨터에서는 커서를 그대로 둬요.
+    if (window.matchMedia?.('(hover: none) and (pointer: coarse)').matches) document.activeElement?.closest?.('.ai-input') && document.activeElement.blur()
     setMsgs((m) => [...m, { from: 'me', text: said }])
     setThinking(true)
+    // 내 메시지가 화면에 먼저 그려지게 한 박자 쉬고 나서 무거운 준비(빈 시간 목록 만들기)를 해요
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)))
     const cardNote = (m) => {
       const name = (id) => TEACHERS.find((t) => t.id === id)?.name || id
       if (m.pay) return ` [화면에 결제 승인 카드를 띄웠음: ${name(m.pay.teacherId)} ${(m.pay.starts?.length ? m.pay.starts : [m.pay.start]).map((iso) => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${fmt24(d)}` }).join(', ')}. 실제 결제 여부는 '학생이 이미 결제한 예약' 목록으로 확인]`
@@ -685,7 +795,8 @@ export default function AgentTab({ role, autoAsk, onAutoAsked, onAsk, onOpenTeac
   }
 
   return (
-    <div className={`ai-tab${showEx ? '' : ' compact'}`}>
+    <div className={`ai-tab${showEx ? '' : ' compact'}`} ref={tabRef} onTouchStart={kbTouchStart} onTouchEnd={kbTouchEnd}>
+      <div className="ai-scroll" ref={scrollRef}>
       <div className="ai-intro">
         <b>AI 도우미</b>
         <span>{role === 'teacher' ? '예약 요청, 출석, 레슨비 정산을 물어보세요' : '선생님 찾기, NFT 찾기, 레슨 일정을 예약해보세요'}</span>
@@ -799,6 +910,7 @@ export default function AgentTab({ role, autoAsk, onAutoAsked, onAsk, onOpenTeac
         {thinking && !msgs.some((m) => m.live) && <div className="ai-msg ai"><p className="ai-bubble typing" aria-label="생각하는 중"><i /><i /><i /></p></div>}
         <div ref={endRef} className="ai-end" />
       </div>
+      </div>
 
       <div className="ai-dock">
       {showEx && <div className="ai-examples">
@@ -806,9 +918,9 @@ export default function AgentTab({ role, autoAsk, onAutoAsked, onAsk, onOpenTeac
       </div>}
       {farFromEnd && <button className="ai-tolatest" onClick={() => toEnd()} aria-label="최신 메시지로 이동">⌄</button>}
       <form className="ai-input" onSubmit={(e) => { e.preventDefault(); ask() }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={listening ? '듣고 있어요… 말씀해 주세요' : '예: 주말 아침 스페인 기타, 대면으로'} aria-label="AI 도우미에게 말하기" />
+        <input value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="send" placeholder={listening ? '듣고 있어요… 말씀해 주세요' : '예: 주말 아침 스페인 기타, 대면으로'} aria-label="AI 도우미에게 말하기" />
         {canListen && <button type="button" className={`ai-mic${listening ? ' on' : ''}`} onClick={listen} aria-label="말로 입력하기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>}
-        <button type="submit" disabled={!text.trim() || thinking} aria-label="보내기">↑</button>
+        <button type="submit" disabled={!text.trim() || thinking} onTouchEnd={(e) => { e.preventDefault(); ask() }} aria-label="보내기">↑</button>
       </form>
       </div>
     </div>

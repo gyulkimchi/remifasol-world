@@ -231,3 +231,18 @@
 .ai-bubble .ai-ul li::before { content:''; position:absolute; left:2px; top:.62em; width:5px; height:5px; border-radius:50%; background:#8A7B6E; }
 .ai-bubble .ai-ul + .ai-ul { margin-top:8px; }
 .ai-bubble { word-break:keep-all; overflow-wrap:anywhere; }
+
+/* 대화가 스크롤되는 부분. 평소에는 없는 것처럼 동작해요(페이지 전체가 스크롤). */
+.ai-scroll { display:contents; }
+/* 휴대폰에서 입력칸을 누르면(키보드가 열리면):
+   위 머리글은 그대로, 대화는 그 아래에서만 스크롤, 입력칸은 키보드 바로 위에 고정.
+   아래 탭바는 숨기지 않고 키보드 뒤에 그대로 있어요. (화면 크기는 AgentTab.jsx가 --vvt, --vvh로 알려줘요) */
+@media (hover: none) and (pointer: coarse) {
+  html.ai-kb .phone > .top { position:fixed; top:var(--vvt, 0px); left:0; right:0; max-width:430px; margin:0 auto; box-sizing:border-box; z-index:21; touch-action:none; }
+  html.ai-kb .ai-tab { position:fixed; top:calc(var(--vvt, 0px) + var(--hdr, 0px)); left:0; right:0; height:calc(var(--vvh, 100dvh) - var(--hdr, 0px)); max-width:430px; margin:0 auto; box-sizing:border-box; overflow:hidden; padding:0; gap:0; background:var(--bg); z-index:20; }
+  html.ai-kb .ai-scroll { display:flex; flex-direction:column; gap:12px; flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:4px 16px 8px; }
+  html.ai-kb .ai-scroll > * { flex-shrink:0; }
+  html.ai-kb .ai-tab .ai-dock { position:static; flex:none; margin:0; max-width:none; padding-bottom:0; }
+  html.ai-kb .ai-tab .ai-examples, html.ai-kb .ai-tab .ai-tolatest { display:none; }
+  html.ai-kb .ai-tab .ai-end { scroll-margin-bottom:0; }
+}
