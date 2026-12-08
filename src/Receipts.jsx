@@ -39,7 +39,7 @@ export default function MyTeachersTab({ receipts }) {
           return (
             <article key={g.teacherId} className="mentor">
               <button className="mentor-head" onClick={() => setOpen(isOpen ? null : g.teacherId)} aria-expanded={isOpen}>
-                <div className="avatar small" style={{ background: t?.banner }}>{t?.name[0] || '?'}</div>
+                <div className="avatar small" style={{ background: t?.banner }}>{t?.photo ? <img className="av-img" src={t.photo} alt="" /> : (t?.name[0] || '?')}</div>
                 <div className="mentor-info">
                   <strong>{t ? `${t.name} 선생님` : '선생님'}</strong>
                   <span>{t ? `${t.country} ${t.city} · ${t.instrument}` : ''}</span>
