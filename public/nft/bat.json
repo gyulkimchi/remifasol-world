@@ -1,0 +1,33 @@
+{
+ "name": "Remifasol Lesson Receipt",
+ "symbol": "RMFS",
+ "description": "레미파솔 월드 수강 영수증 NFT — 몽골 울란바토르 바트 선생님 마두금 레슨을 끝까지 마치면 받아요. 본인 이력이라 다른 사람에게 보낼 수 없어요.",
+ "image": "https://remifasol-world.vercel.app/nft/lesson.png",
+ "attributes": [
+  {
+   "trait_type": "Country",
+   "value": "MONGOLIA"
+  },
+  {
+   "trait_type": "Instrument",
+   "value": "Morin khuur"
+  },
+  {
+   "trait_type": "Teacher",
+   "value": "Bat"
+  },
+  {
+   "trait_type": "Transferable",
+   "value": "No (soulbound)"
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://remifasol-world.vercel.app/nft/lesson.png",
+    "type": "image/png"
+   }
+  ]
+ }
+}

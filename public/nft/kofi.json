@@ -1,0 +1,33 @@
+{
+ "name": "Remifasol Lesson Receipt",
+ "symbol": "RMFS",
+ "description": "레미파솔 월드 수강 영수증 NFT — 가나 아크라 코피 선생님 젬베 레슨을 끝까지 마치면 받아요. 본인 이력이라 다른 사람에게 보낼 수 없어요.",
+ "image": "https://remifasol-world.vercel.app/nft/lesson.png",
+ "attributes": [
+  {
+   "trait_type": "Country",
+   "value": "GHANA"
+  },
+  {
+   "trait_type": "Instrument",
+   "value": "Djembe"
+  },
+  {
+   "trait_type": "Teacher",
+   "value": "Kofi"
+  },
+  {
+   "trait_type": "Transferable",
+   "value": "No (soulbound)"
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://remifasol-world.vercel.app/nft/lesson.png",
+    "type": "image/png"
+   }
+  ]
+ }
+}

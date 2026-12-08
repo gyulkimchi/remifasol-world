@@ -1,0 +1,33 @@
+{
+ "name": "Remifasol Lesson Receipt",
+ "symbol": "RMFS",
+ "description": "레미파솔 월드 수강 영수증 NFT — 일본 교토 하루카 선생님 샤미센 레슨을 끝까지 마치면 받아요. 본인 이력이라 다른 사람에게 보낼 수 없어요.",
+ "image": "https://remifasol-world.vercel.app/nft/lesson.png",
+ "attributes": [
+  {
+   "trait_type": "Country",
+   "value": "JAPAN"
+  },
+  {
+   "trait_type": "Instrument",
+   "value": "Shamisen"
+  },
+  {
+   "trait_type": "Teacher",
+   "value": "Haruka"
+  },
+  {
+   "trait_type": "Transferable",
+   "value": "No (soulbound)"
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://remifasol-world.vercel.app/nft/lesson.png",
+    "type": "image/png"
+   }
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "name": "Remifasol Lesson Receipt",
+ "symbol": "RMFS",
+ "description": "레미파솔 월드 수강 영수증 NFT — 스페인 세비야 루시아 선생님 플라멩코 기타 레슨을 끝까지 마치면 받아요. 본인 이력이라 다른 사람에게 보낼 수 없어요.",
+ "image": "https://remifasol-world.vercel.app/nft/lucia.png",
+ "attributes": [
+  {
+   "trait_type": "Country",
+   "value": "SPAIN"
+  },
+  {
+   "trait_type": "Instrument",
+   "value": "Flamenco Guitar"
+  },
+  {
+   "trait_type": "Teacher",
+   "value": "Lucia"
+  },
+  {
+   "trait_type": "Transferable",
+   "value": "No (soulbound)"
+  }
+ ],
+ "properties": {
+  "category": "image",
+  "files": [
+   {
+    "uri": "https://remifasol-world.vercel.app/nft/lucia.png",
+    "type": "image/png"
+   }
+  ]
+ }
+}
